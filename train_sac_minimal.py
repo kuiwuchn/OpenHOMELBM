@@ -421,11 +421,16 @@ def _vorticity_rgb_lut() -> np.ndarray:
 def vorticity_frame(raw_env: Eel2DLBMEnv, height: int = 600, vorticity_vmax: float = 20.0) -> np.ndarray:
     """Render current 2D LBM vorticity as RGB uint8 with a fixed color range."""
 
-    flow = raw_env.solver.flows[0]
-    wp.launch(get_vorticity_with_solid_img, dim=(flow.nx, flow.ny), inputs=[flow, 1.0])
+    solver = raw_env.solver
+    wp.launch(
+        get_vorticity_with_solid_img,
+        dim=(solver.nx, solver.ny),
+        inputs=[solver.flows_wp, 0, 1.0],
+        device=solver.device,
+    )
     wp.synchronize()
 
-    raw = np.flipud(flow.u_img.numpy().T)
+    raw = np.flipud(solver.flows[0].u_img.numpy().T)
     solid = raw >= 999.0
 
     fluid = raw.copy()

@@ -32,9 +32,28 @@ if str(SCRIPT_DIR) not in sys.path:
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(1, str(PROJECT_ROOT))
 
-from envs.lbm import Eel2DLBMEnv, Karman2DEnv, LBMFluidEnv
+from envs.lbm import Eel2DLBMEnv, Karman2DEnv, LBMFluidEnv, LBM_Solver
 from envs.lbm.lbm_core import HomeFlow
 from envs.lbm.lbm_func import get_solid_boundary_img, get_u_img, get_vorticity_with_solid_img
+
+
+def _launch_lbm_scalar_field(solver: LBM_Solver, render_type: str, world_idx: int) -> int:
+    """Write the active world state to u_img and return its RGBA mode."""
+    dim = (solver.nx, solver.ny)
+    # Swap_Mom changes the buffer references in flows_wp during graph replay.
+    inputs = [solver.flows_wp, world_idx]
+    if render_type == "vorticity":
+        wp.launch(
+            get_vorticity_with_solid_img, dim=dim, inputs=[*inputs, 1.0], device=solver.device
+        )
+        return 1
+    if render_type == "solid_boundary":
+        wp.launch(
+            get_solid_boundary_img, dim=dim, inputs=[*inputs, 1.0], device=solver.device
+        )
+        return 2
+    wp.launch(get_u_img, dim=dim, inputs=inputs, device=solver.device)
+    return 0
 
 
 def get_raw_frame_2d(
@@ -43,23 +62,11 @@ def get_raw_frame_2d(
     world_idx: int = 0,
 ) -> np.ndarray:
     """Read one raw LBM scalar field as an ``(ny, nx)`` array."""
-    flow = env.solver.flows[world_idx]
-    if render_type == "vorticity":
-        wp.launch(
-            get_vorticity_with_solid_img,
-            dim=(flow.nx, flow.ny),
-            inputs=[flow, 1.0],
-        )
-    elif render_type == "solid_boundary":
-        wp.launch(
-            get_solid_boundary_img,
-            dim=(flow.nx, flow.ny),
-            inputs=[flow, 1.0],
-        )
-    else:
-        wp.launch(get_u_img, dim=(flow.nx, flow.ny), inputs=[flow])
+    solver = env.solver
+    u_img = solver.flows[world_idx].u_img  # Swap_Mom leaves this buffer in place.
+    _launch_lbm_scalar_field(solver, render_type, world_idx)
     wp.synchronize()
-    return np.flipud(flow.u_img.numpy().T)
+    return np.flipud(u_img.numpy().T)
 
 
 def raw_to_rgb(
@@ -415,7 +422,7 @@ def _clamp01(x: float) -> float:
 
 @wp.kernel
 def lbm_uimg_to_rgba_kernel(
-    flow: HomeFlow,
+    u_img: wp.array2d(dtype=wp.float32),
     out: wp.array3d(dtype=wp.uint8),
     render_mode: int,
     vmax: float,
@@ -425,7 +432,7 @@ def lbm_uimg_to_rgba_kernel(
     render_mode: 0 velocity, 1 vorticity, 2 solid boundary.
     """
     x, y = wp.tid()
-    val = flow.u_img[x, y]
+    val = u_img[x, y]
     r = float(0.0)
     g = float(0.0)
     b = float(0.0)
@@ -834,7 +841,9 @@ class OpenGLInteropDisplay:
         GL.glBindTexture(GL.GL_TEXTURE_2D, 0)
         return int(tex)
 
-    def update_lbm_texture(self, flow: HomeFlow, render_type: str, vmax: float) -> None:
+    def update_lbm_texture(
+        self, solver: LBM_Solver, render_type: str, vmax: float, world_idx: int = 0
+    ) -> None:
         self._dbg("lbm: begin")
         # MuJoCo's offscreen renderer may switch the current OpenGL context.
         # Always restore our GLFW context before touching our PBO/texture.
@@ -844,20 +853,16 @@ class OpenGLInteropDisplay:
         cu = self.cu
 
         self._dbg(f"lbm: launch scalar field kernel render_type={render_type}")
-        if render_type == "vorticity":
-            wp.launch(get_vorticity_with_solid_img, dim=(flow.nx, flow.ny), inputs=[flow, 1.0])
-            mode = 1
-        elif render_type == "solid_boundary":
-            wp.launch(get_solid_boundary_img, dim=(flow.nx, flow.ny), inputs=[flow, 1.0])
-            mode = 2
-        else:
-            wp.launch(get_u_img, dim=(flow.nx, flow.ny), inputs=[flow])
-            mode = 0
-        self._dbg("lbm: synchronize scalar field kernel")
-        wp.synchronize()
+        u_img = solver.flows[world_idx].u_img
+        mode = _launch_lbm_scalar_field(solver, render_type, world_idx)
 
         self._dbg("lbm: launch RGBA staging kernel")
-        wp.launch(lbm_uimg_to_rgba_kernel, dim=(flow.nx, flow.ny), inputs=[flow, self.lbm_rgba, mode, float(vmax)])
+        wp.launch(
+            lbm_uimg_to_rgba_kernel,
+            dim=(solver.nx, solver.ny),
+            inputs=[u_img, self.lbm_rgba, mode, float(vmax)],
+            device=solver.device,
+        )
         self._dbg("lbm: synchronize RGBA staging kernel")
         wp.synchronize()
 
@@ -1264,7 +1269,7 @@ def main() -> None:
                 if gl_display is None:
                     raise RuntimeError("OpenGL backend was not initialized")
                 fixed_vmax = float(render_cfg.get("opengl_lbm_vmax", render_cfg.get("lbm_vmax", 1.0)))
-                gl_display.update_lbm_texture(env.solver.flows[0], render_type, fixed_vmax)
+                gl_display.update_lbm_texture(env.solver, render_type, fixed_vmax)
                 gl_display.update_mujoco_texture(control_panel)
                 title = f"{window_name} | mode={mode} step={step} dx={dx:+.2f} dy={dy:+.2f} fps={fps:.1f} {'PAUSED' if paused else ''}"
                 gl_display.draw(title)

@@ -7,7 +7,12 @@ import mujoco
 import mujoco_warp as mjw
 import warp as wp
 from .lbm_solver import LBM_Solver
-from .lbm_func import get_u_img, precompute_transformed_segments
+from .lbm_func import (
+    get_solid_boundary_img,
+    get_u_img,
+    get_vorticity_img,
+    precompute_transformed_segments,
+)
 from typing import Optional, Tuple, Dict, Any, List
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -573,29 +578,26 @@ class LBMFluidEnv(gym.Env):
         if self.render_mode is None:
             return None
 
-        from .lbm_func import get_vorticity_img, get_u_img, get_solid_boundary_img
-
         # Always render the first world (world_idx=0)
         solver = self.solver
-        flow = solver.flows[0]
+        dim = (solver.nx, solver.ny)
+        inputs = [solver.flows_wp, 0]
 
         if self.render_solid_boundary:
             # Compute solid boundaries, result saved to u_img.
             wp.launch(
-                get_solid_boundary_img, dim=(flow.nx, flow.ny), inputs=[flow, 0.0]
+                get_solid_boundary_img, dim=dim, inputs=[*inputs, 0.0], device=solver.device
             )
-            wp.synchronize()
         elif self.render_vorticity:
             # Compute vorticity field, result saved to u_img
-            wp.launch(get_vorticity_img, dim=(flow.nx, flow.ny), inputs=[flow])
-            wp.synchronize()
+            wp.launch(get_vorticity_img, dim=dim, inputs=inputs, device=solver.device)
         else:
             # Compute velocity field magnitude, result saved to u_img
-            wp.launch(get_u_img, dim=(flow.nx, flow.ny), inputs=[flow])
-            wp.synchronize()
+            wp.launch(get_u_img, dim=dim, inputs=inputs, device=solver.device)
+        wp.synchronize()
 
         # Read data uniformly from u_img
-        img = flow.u_img.numpy().T  # shape: (ny, nx)
+        img = solver.flows[0].u_img.numpy().T  # shape: (ny, nx)
 
         if self.render_mode == "rgb_array":
             return img

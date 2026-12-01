@@ -161,8 +161,9 @@ def ResetSingleWorldForces(
 
 
 @wp.kernel
-def get_u_img(flow: HomeFlow):
+def get_u_img(flows: wp.array(dtype=HomeFlow), world_idx: int):
     x, y = wp.tid()
+    flow = flows[world_idx]
     flow.u_img[x, y] = wp.sqrt(flow.u[x, y][0] ** 2.0 + flow.u[x, y][1] ** 2.0)
 
 
@@ -194,7 +195,7 @@ def get_velocity_rgb(flow: HomeFlow, max_velocity: float):
 
 
 @wp.kernel
-def get_vorticity_img(flow: HomeFlow):
+def get_vorticity_img(flows: wp.array(dtype=HomeFlow), world_idx: int):
     """
     Compute vorticity as dv/dx - du/dy.
 
@@ -202,6 +203,7 @@ def get_vorticity_img(flow: HomeFlow):
     Store the result in ``flow.u_img``.
     """
     x, y = wp.tid()
+    flow = flows[world_idx]
 
     # Use one-sided boundary differences.
     dvdx = 0.0
@@ -234,7 +236,7 @@ def get_vorticity_img(flow: HomeFlow):
 
 
 @wp.kernel
-def get_vorticity_with_solid_img(flow: HomeFlow, thickness: float):
+def get_vorticity_with_solid_img(flows: wp.array(dtype=HomeFlow), world_idx: int, thickness: float):
     """
     Compute vorticity and mark solid boundaries.
 
@@ -242,6 +244,7 @@ def get_vorticity_with_solid_img(flow: HomeFlow, thickness: float):
     Use a sentinel value to distinguish solid regions.
     """
     x, y = wp.tid()
+    flow = flows[world_idx]
 
     # Detect solid cells.
     pos = wp.vec2(float(x), float(y))
@@ -802,11 +805,12 @@ def point_segment_dist(p: wp.vec2, a: wp.vec2, b: wp.vec2):
 
 
 @wp.kernel
-def get_solid_boundary_img(flow: HomeFlow, thickness: float):
+def get_solid_boundary_img(flows: wp.array(dtype=HomeFlow), world_idx: int, thickness: float):
     """
     Render solid boundaries to u_img (1.0 for solid, 0.0 for empty)
     """
     x, y = wp.tid()
+    flow = flows[world_idx]
 
     pos = wp.vec2(float(x), float(y))
 

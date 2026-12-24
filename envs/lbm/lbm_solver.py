@@ -53,8 +53,7 @@ class LBM_Solver:
             ny: Number of lattice cells along the y axis.
             solid_num: Number of immersed solids per world.
             nworld: Number of parallel simulation worlds.
-            device: Warp device name or object. Uses the preferred device when
-                omitted.
+            device: Warp device name or object. Uses the preferred device when omitted.
         """
         self.nx = nx
         self.ny = ny
@@ -77,6 +76,8 @@ class LBM_Solver:
         
         # Create Warp array of flows for batch operations
         # (needs to be created before batch initialization kernels)
+        # Note: HomeFlow is a custom Warp struct, so we specify dtype=HomeFlow
+        # kernel will be able to access world_idx to index into this array and get the corresponding HomeFlow object
         self.flows_wp = wp.array(self.flows, dtype=HomeFlow, device=self.device)
         
         # Initialize boundaries and flows for all worlds using batch kernels
@@ -101,12 +102,12 @@ class LBM_Solver:
         kernels into a Warp graph. Later calls replay that graph. Hydrodynamic
         forces are cleared before each step.
         """
-        for flow in self.flows:
+        for flow in self.flows: # clean forces before each steps
             init_force(flow)
         if not self.captured:
-            with wp.ScopedCapture() as capture: 
+            with wp.ScopedCapture() as capture: # first call, capture the kernels into a CUDA graph
                 # Precompute transformed segments (batch kernel)
-                wp.launch(
+                wp.launch( # update the transformed solid geometry for each world, so that the stream_and_collide kernel cann use the transformed segments for each world
                     precompute_transformed_segments,
                     dim=(self.nworld, self.flows[0].n_objects, self.flows[0].max_segments_per_object),
                     inputs=[self.flows_wp],
@@ -128,7 +129,8 @@ class LBM_Solver:
                     inputs=[self.flows_wp],
                     device=self.device
                 )
-                
+
+                # swap post and current variables for next step 
                 wp.launch(
                     Swap_Mom,
                     dim=(self.nworld,),
@@ -137,7 +139,7 @@ class LBM_Solver:
                 )
             self.captured = True
             self.captured_graph = capture.graph
-        else:
+        else: # replay the captured grapth for subsequent steps
             wp.capture_launch(self.captured_graph)
 
     def create_solid_from_mujoco(self,

@@ -1,0 +1,2 @@
+{"task": "time", "solver": "LBM", "out": "time60_lbm", "n": 60, "nu": 0.01, "u_lbm": 0.05, "steps": 10000, "rc": 0, "wall_s": 104.43, "clamp": false, "keep": 0.8, "ok": true, "host": "Luminer", "cpu": "aarch64", "python": "3.11.16", "gpu": null, "when": "2026-12-17 10:40:43"}
+{"task": "time", "solver": "LBM", "out": "time120_lbm", "n": 120, "nu": 0.01, "u_lbm": 0.05, "steps": 20000, "rc": 0, "wall_s": 793.63, "clamp": false, "keep": 0.8, "ok": true, "host": "Luminer", "cpu": "aarch64", "python": "3.11.16", "gpu": null, "when": "2026-12-17 10:53:57"}

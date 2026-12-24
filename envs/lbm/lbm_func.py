@@ -15,7 +15,7 @@ OBJ_RECTANGLE = wp.constant(1)  # Square geometry type
 
 
 @wp.kernel
-def InitBoundary(flows: wp.array(dtype=HomeFlow)):
+def InitBoundary(flows: wp.array(dtype=HomeFlow)): # initialize boundary cells as wall
     world_idx, x, y = wp.tid()
     flow = flows[world_idx]
     if flow.flag[x, y] != ML_SOLID and flow.flag[x, y] != ML_INVALID:
@@ -24,8 +24,8 @@ def InitBoundary(flows: wp.array(dtype=HomeFlow)):
 
 
 @wp.kernel
-def InitFlow(flows: wp.array(dtype=HomeFlow)):
-    world_idx, x, y = wp.tid()
+def InitFlow(flows: wp.array(dtype=HomeFlow)): # initialize flow field for each world
+    world_idx, x, y = wp.tid() # thread ID
     flow = flows[world_idx]
     rho = 1.0
     ux = 0.0
@@ -35,15 +35,15 @@ def InitFlow(flows: wp.array(dtype=HomeFlow)):
     U_sqr = ux * ux + uy * uy
 
     for i in range(9):
-        cu = flow.cx_d2q9[i] * ux + flow.cy_d2q9[i] * uy
-        pop[i] = rho * flow.w_d2q9[i] * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * U_sqr)
+        cu = flow.cx_d2q9[i] * ux + flow.cy_d2q9[i] * uy  #ci ‧ u
+        pop[i] = rho * flow.w_d2q9[i] * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * U_sqr)   #feq = density * weight * (1 + ci ‧ u/cs2 + (ci ‧ u/cs2)^2/2 - u^2/(2*cs2))
 
     invRho = 1.0 / rho
 
-    pixx = pop[1] + pop[2] + pop[5] + pop[6] + pop[7] + pop[8]
-    piyy = pop[3] + pop[4] + pop[5] + pop[6] + pop[7] + pop[8]
-    pixy = pop[5] + pop[7] - pop[6] - pop[8]
-    cs2 = pixx  ## Very Important!!!
+    pixx = pop[1] + pop[2] + pop[5] + pop[6] + pop[7] + pop[8] # stress tensor S_xx = f1 + f2 + f5 + f6 + f7 + f8
+    piyy = pop[3] + pop[4] + pop[5] + pop[6] + pop[7] + pop[8] # stress tensor S_yy = f3 + f4 + f5 + f6 + f7 + f8
+    pixy = pop[5] + pop[7] - pop[6] - pop[8] # stress tensor S_xy = f5 + f7 - f6 - f8
+    cs2 = pixx  ## Very Important!!! 
     pixx = pixx * invRho - cs2
     piyy = piyy * invRho - cs2
     pixy = pixy * invRho
@@ -324,6 +324,7 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
     world_idx, x, y = wp.tid()
     flow = flows[world_idx]
     if flow.flag[x, y] == ML_FLUID:
+        # read current cell's macroscopic variables
         pop = wp.types.vector(length=9, dtype=wp.float32)
         rhoVar_cur = flow.rho[x, y]
         ux_cur = flow.u[x, y][0]
@@ -333,6 +334,7 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
         Sxy_cur = flow.Sxy[x, y]
 
         for i in range(9):
+            # find the source cell for direction i with pull steaming
             dx = flow.cx_d2q9[i]
             dy = flow.cy_d2q9[i]
             x1 = x - int(dx)
@@ -380,7 +382,7 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
                     )
                     if pop[i] < 0.0:
                         pop[i] = 0.0
-                    cur_f = mlCalDistribution(
+                    cur_f = mlCalDistribution( # reconstruct distruction function for current cell
                         rhoVar_cur,
                         ux_cur,
                         uy_cur,
@@ -407,13 +409,14 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
                     Sxx = flow.Sxx[x1, y1]
                     Syy = flow.Syy[x1, y1]
                     Sxy = flow.Sxy[x1, y1]
-                    pop[i] = mlCalDistribution(rhoVar, ux, uy, Sxx, Syy, Sxy, i)
+                    pop[i] = mlCalDistribution(rhoVar, ux, uy, Sxx, Syy, Sxy, i) # reconstruct distibution function f_i with macroscopic varicables
                     if pop[i] < 0.0:
                         pop[i] = 0.0
 
+        # compute f*_i for this cell after streaming with macroscopic variables
         Fx = flow.forcex[x, y]
         Fy = flow.forcey[x, y]
-        rhoVar = (
+        rhoVar = ( # density ρ = sum(f_i)
             pop[0]
             + pop[1]
             + pop[2]
@@ -425,12 +428,12 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
             + pop[8]
         )
         invRho = 1.0 / rhoVar
-        ux = (pop[1] - pop[2] + pop[5] - pop[6] - pop[7] + pop[8] + 0.5 * Fx) * invRho
-        uy = (pop[3] - pop[4] + pop[5] + pop[6] - pop[7] - pop[8] + 0.5 * Fy) * invRho
-        pixx = pop[1] + pop[2] + pop[5] + pop[6] + pop[7] + pop[8]
-        piyy = pop[3] + pop[4] + pop[5] + pop[6] + pop[7] + pop[8]
-        pixy = pop[5] + pop[7] - pop[6] - pop[8]
-        Omega = 1.0 / ((flow.vis_shear) * 3.0 + 0.5)
+        ux = (pop[1] - pop[2] + pop[5] - pop[6] - pop[7] + pop[8] + 0.5 * Fx) * invRho # velocity u_x = (f1 - f2 + f5 - f6 - f7 + f8 + 0.5 * Fx) / ρ
+        uy = (pop[3] - pop[4] + pop[5] + pop[6] - pop[7] - pop[8] + 0.5 * Fy) * invRho # velocity u_y = (f3 - f4 + f5 + f6 - f7 - f8 + 0.5 * Fy) / ρ
+        pixx = pop[1] + pop[2] + pop[5] + pop[6] + pop[7] + pop[8]                     # stress tensor S_xx = f1 + f2 + f5 + f6 + f7 + f8
+        piyy = pop[3] + pop[4] + pop[5] + pop[6] + pop[7] + pop[8]                     # stress tensor S_yy = f3 + f4 + f5 + f6 + f7 + f8 
+        pixy = pop[5] + pop[7] - pop[6] - pop[8]                                       # stress tensor S_xy = f5 + f7 - f6 - f8
+        Omega = 1.0 / ((flow.vis_shear) * 3.0 + 0.5)                                   # relaxation parameter = 1 / (3 * ν + 0.5), where ν is the kinematic shear viscosity
 
         # mlGetPIAfterCollision 2D: Appendix C
         Ru2 = rhoVar * ux * ux
@@ -460,6 +463,7 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
             + (1.0 - Omega) / 2.0 * (Fy * uy - Fx * ux)
         )
 
+        # update macroscopic variables, f_i(t+1) = f*_i(t)
         flow.rho_post[x, y] = rhoVar
         flow.u_post[x, y] = wp.vec2(ux + Fx * invRho / 2.0, uy + Fy * invRho / 2.0)
         flow.Sxx_post[x, y] = pixx * invRho - cs2
@@ -473,7 +477,7 @@ def stream_and_collide(flows: wp.array(dtype=HomeFlow)):
 
 
 @wp.kernel
-def Swap_Mom(flows: wp.array(dtype=HomeFlow)):
+def Swap_Mom(flows: wp.array(dtype=HomeFlow)): # let post variables become current and current variables become post for next step
     tid = wp.tid()
     f = flows[tid]
 
@@ -507,7 +511,7 @@ def init_force(flow):
 
 
 @wp.kernel
-def precompute_transformed_segments(flows: wp.array(dtype=HomeFlow)):
+def precompute_transformed_segments(flows: wp.array(dtype=HomeFlow)): # before streaming, compute the transformed solid segments for each solid object in each world
     world_idx, solid_id, idx = wp.tid()
     flow = flows[world_idx]
 
@@ -543,7 +547,7 @@ def precompute_transformed_segments(flows: wp.array(dtype=HomeFlow)):
 
 
 @wp.func
-def get_cutcell(
+def get_cutcell( # 偵測固體邊界
     flow: HomeFlow, x: wp.float32, y: wp.float32, dx: wp.float32, dy: wp.float32
 ) -> wp.vec4:
     """
@@ -675,15 +679,15 @@ def f_eq_home(flow: HomeFlow, x1: wp.int32, y1: wp.int32):
     piyy = pop[3] + pop[4] + pop[5] + pop[6] + pop[7] + pop[8]
     pixy = pop[5] + pop[7] - pop[6] - pop[8]
 
-    pixx = pixx * invRho - cs2
-    piyy = piyy * invRho - cs2
-    pixy = pixy * invRho
+    pixx = pixx * invRho - cs2 # S_xx = Π_xx/ρ - cs²
+    piyy = piyy * invRho - cs2 # S_yy = Π_yy/ρ - cs²
+    pixy = pixy * invRho       # S_xy = Π_xy/ρ
 
     return pixx, piyy, pixy
 
 
 @wp.func
-def mlCalDistribution(
+def mlCalDistribution(  # 從矩重建 f_i
     rhoVar: wp.float32,
     ux: wp.float32,
     uy: wp.float32,
@@ -692,8 +696,8 @@ def mlCalDistribution(
     Sxy: wp.float32,
     i: wp.int32,
 ) -> wp.float32:
-    Axxy = Sxx * uy + 2.0 * Sxy * ux - 2.0 * ux * ux * uy
-    Axyy = Syy * ux + 2.0 * Sxy * uy - 2.0 * ux * uy * uy
+    Axxy = Sxx * uy + 2.0 * Sxy * ux - 2.0 * ux * ux * uy # 三階矩修正
+    Axyy = Syy * ux + 2.0 * Sxy * uy - 2.0 * ux * uy * uy # 三階矩修正
     if i == 0:
         f_out = 4.0 / 9.0 * rhoVar * (1.0 - 0.5 * 3.0 * Sxx - 0.5 * 3.0 * Syy)
         return f_out

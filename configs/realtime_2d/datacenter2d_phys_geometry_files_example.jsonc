@@ -1,0 +1,35 @@
+{
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  檔案類幾何範例：場地遮罩圖（L 形房間＋圓柱＋箱子）＋ SVG（T 形）＋ STL（圓柱截面）
+  //  先產生素材：python tools/make_geometry_assets.py        （會寫到 configs/realtime_2d/geometry_assets/）
+  //  再產生格子 json：python tools/physical_config.py configs/realtime_2d/datacenter2d_phys_geometry_files_example.jsonc -o configs/realtime_2d/datacenter2d_geometry_files.json
+  //  檔案路徑相對於這個 jsonc 所在的資料夾。遮罩圖需要 opencv。
+  // ═══════════════════════════════════════════════════════════════════════════
+  "name": "datacenter_2d_geometry_files_example",
+  "env": { "class": "DataCenter2DEnv", "xml_path": "envs/lbm_datacenter/datacenter/datacenter_2d.xml" },
+
+  "physical": {
+    "domain": { "length_m": 20.0, "height_m": 10.0 },
+    "U_phys_mps": 1.0,
+    "nu_phys_m2ps": 0.02,
+    "Re_length": "height",
+    "geometry": {
+      "simplify_cells": 0.25,
+      "solids": [
+        // SVG：T 形截面（1 單位 = 1 cm → 2 m × 2 m），中心放在 (4.5, 7.5) m；anchor "center" = 以圖形的包圍盒中心對齊 center_m
+        { "name": "T_rack", "shape": "svg", "file": "geometry_assets/rack_T.svg", "scale_m_per_unit": 0.01, "center_m": [4.5, 7.5], "angle_deg": 0 },
+        // STL：圓柱（半徑 0.5 m、高 2 m）在 z = 1 m 的截面 → 直徑 1 m 的圓，中心放在 (17, 6.0)... 這裡放在下半邊的出口前方
+        { "name": "stl_post", "shape": "stl",  "file": "geometry_assets/cylinder.stl", "slice_z": 1.0, "unit_m": 1.0, "center_m": [18.5, 2.5] }
+      ],
+      // 場地形狀：整張遮罩圖對應整個計算域，黑色＝固體（右上角方塊 → L 形；加上一根圓柱和一個箱子）
+      "domain": { "mask": { "file": "geometry_assets/room_mask.png", "solid_is": "dark", "threshold": 128, "min_area_cells": 2.0 } }
+    },
+    "boundaries": {
+      "left":  [ { "kind": "inlet", "from_m": 5.0, "to_m": 10.0, "speed_mps": 1.0, "time": { "type": "ramp", "duration_s": 4.0 }, "perturbation": { "amplitude_rel": 0.03, "period_s": 3.0 } } ],
+      "right": [ { "kind": "pressure_outlet", "from_m": 0.0, "to_m": 5.0 } ]
+    }
+  },
+  "numerics": { "dx_m": 0.1, "dt_s": 0.004, "per_frame_steps": 5, "transient_flow_throughs": 3 },
+  "render": { "output_height": 360, "control_panel_width": 300, "window_name": "2D Data Center Cooling" },
+  "run": { "headless": false, "record": null, "steps": null }
+}

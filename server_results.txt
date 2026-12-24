@@ -1,0 +1,5 @@
+（略過：找不到 /mnt/c/junior-1/VMlab/OpenHOMELBM/lbm_srv2_c_nu0.4.npz）
+（略過：找不到 /mnt/c/junior-1/VMlab/OpenHOMELBM/lbm_srv2_c_nu0.2.npz）
+（略過：找不到 /mnt/c/junior-1/VMlab/OpenHOMELBM/lbm_srv2_c_nu0.1.npz）
+（略過：找不到 /mnt/c/junior-1/VMlab/OpenHOMELBM/lbm_srv2_f_nu0.4.npz）
+（略過：找不到 /mnt/c/junior-1/VMlab/OpenHOMELBM/lbm_srv2_f_nu0.2.npz）

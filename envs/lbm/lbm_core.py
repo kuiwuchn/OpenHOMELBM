@@ -107,12 +107,13 @@ class HomeFlow:
         
         self.flag = wp.zeros((nx, ny), dtype=wp.int32)
 
-        self.rho = wp.ones((nx, ny), dtype=wp.float32) 
-        self.u = wp.zeros((nx, ny), dtype=wp.vec2)
-        self.Sxx = wp.zeros((nx, ny), dtype=wp.float32)
-        self.Syy = wp.zeros((nx, ny), dtype=wp.float32)
-        self.Sxy = wp.zeros((nx, ny), dtype=wp.float32)
-        
+        self.rho = wp.ones((nx, ny), dtype=wp.float32)  # 密度 ρ，形狀 (nx, ny)
+        self.u = wp.zeros((nx, ny), dtype=wp.vec2)      # 速度 u，形狀 (nx, ny)，每格一個 2D 向量
+        self.Sxx = wp.zeros((nx, ny), dtype=wp.float32) # 應力張量 S 的 xx 分量
+        self.Syy = wp.zeros((nx, ny), dtype=wp.float32) # 應力張量 S 的 yy 分量
+        self.Sxy = wp.zeros((nx, ny), dtype=wp.float32) # 應力張量 S 的 xy 分量
+
+        # double buffer for post-collision values
         self.rho_post = wp.ones((nx, ny), dtype=wp.float32)
         self.u_post = wp.zeros((nx, ny), dtype=wp.vec2)
         self.Sxx_post = wp.zeros((nx, ny), dtype=wp.float32)
@@ -132,7 +133,7 @@ class HomeFlow:
         self.forcey = wp.zeros((nx, ny), dtype=wp.float32)
         # self.vis_shear = 0.00255
         # self.vis_shear = 0.001        # self.vis_shear = 1.0
-        self.vis_shear = 0.01
+        self.vis_shear = 0.01  #黏滯應力係數
         self.bc_type = wp.types.vector(length=4, dtype=wp.int32)(1,1,1,1)
         self.bc_value = wp.array((wp.vec2(0., 0.),  # left
                                         wp.vec2(0., -0.0), # top

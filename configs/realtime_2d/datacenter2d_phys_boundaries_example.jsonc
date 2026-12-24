@@ -1,0 +1,80 @@
+{
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  Datacenter 2D 設定檔：只寫「物理問題」＋「Δx、Δt 兩個數字」
+  //  格子參數（nx、ny、U_LBM、ν_LBM、機箱格數、擾動週期的步數、暫態提示…）全部由
+  //      python physical_config.py datacenter2d_phys.jsonc -o datacenter2d_from_phys.json
+  //  導出；控制腳本請用 --config 指向導出的 json。不要手改導出的 json，要改就改這裡。
+  //  圖例：【輸入】你要設定　【選】Δx、Δt　【導出】程式算，不要在這裡寫
+  //  單位：公尺、秒、公尺／秒、m²／s。流動方向 x（左→右），y 向上。
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  "name": "datacenter_2d_boundaries_example",
+
+  "env": {
+    "class": "DataCenter2DEnv",
+    "xml_path": "envs/lbm_datacenter/datacenter/datacenter_2d.xml"   // 檔案必須存在；只是 placeholder，和幾何無關
+  },
+
+  "physical": {
+    "domain": {                                  // 【輸入】房間（計算域）的物理大小
+      "length_m": 45.0,                          //   流動方向長度
+      "height_m": 4.5                            //   高度（上下牆之間的距離）
+    },
+    "U_phys_mps": 2.68,                          // 【輸入】入口速度（均勻）
+    "nu_phys_m2ps": 0.01,                        // 【輸入】運動黏滯係數。NVIDIA 案例的 Re = 2.68×4.5/0.01 = 1206
+    "Re_length": "height",                       // 【輸入】Re 的特徵長度："height"｜"server_length"｜"server_width"｜數字（公尺）
+                                                 //   只影響「報告的 Re」，不影響模擬（模擬只由 U_phys、ν_phys、Δx、U_lbm 決定）
+    "bc_top_bottom": "no_slip",                  // 【輸入】"no_slip"＝牆（NVIDIA 是牆）；"slip"＝開放邊界（不是 free-slip，流體會穿出去）
+
+    "servers": {                                 // 【輸入】機箱陣列，全部是物理尺寸（公尺）
+      "n_rows": 1,                               //   y 方向排數
+      "n_cols": 1,                               //   x 方向列數
+      "width_m": 0.6,                            //   機箱寬（x 方向）
+      "length_m": 2.0,                           //   機箱長（y 方向，迎風面高度）
+      "spacing_x_m": 1.0,                        //   相鄰兩列的空隙；n_cols=1 時沒有作用
+      "spacing_y_m": 0.5,                        //   相鄰兩排的空隙；n_rows=1 時沒有作用
+      "x_offset_m": 2.0                          //   第一列機箱左緣離入口的距離
+    },
+
+    // ═══ boundaries（選用）：把四條邊各自切成多段。寫了這一段，就不要再寫 inlet_perturbation（擾動改寫在 inlet 的 perturbation）═══
+    //   邊：left / top / right / bottom；沿邊的座標 from_m～to_m：左右邊從下往上量、上下邊從左往右量（公尺，最好是 Δx 的整數倍）。
+    //   沒寫到的部分 = 無滑移牆。
+    //   kind：wall（可加 velocity_mps 當移動牆）｜inlet｜outlet（零梯度）｜pressure_outlet（固定壓力，rho 預設 1）｜free_slip（自由滑移牆）
+    //   inlet：speed_mps（沿法向流入，預設 U_phys_mps）或 velocity_mps [ux, uy]；可加
+    //          time：{"type":"ramp"|"smoothstep","duration_s":T}｜{"type":"sine","period_s":P,"amplitude_rel":a,"phase":φ}（增益 1+a·sin）
+    //                {"type":"square","period_s":P,"duty":0.5,"low_rel":0}｜{"type":"pulse","start_s":t0,"end_s":t1,"low_rel":0}
+    //                {"type":"table","points":[[秒,增益],...]}（線性內插）
+    //          perturbation：{"amplitude_rel":0.04,"period_s":0.672,"phase":0,"active_s":可選}（沿邊方向的週期擾動）
+    //   有 inlet 時請放 pressure_outlet，否則沒有壓力基準、密度會持續漂移。初始速度預設是靜止；要改寫 initial_velocity_mps: [ux, uy]。
+    "boundaries": {
+      "left":  [ {"kind": "inlet", "from_m": 2.3, "to_m": 4.5, "speed_mps": 2.68,            // 左邊上半：inlet
+                  "time": {"type": "ramp", "duration_s": 2.0},                                //   2 秒內由 0 線性升到 2.68 m/s
+                  "perturbation": {"amplitude_rel": 0.04, "period_s": 0.672} } ],             //   y 方向 ±4% 擾動
+      "right": [ {"kind": "pressure_outlet", "from_m": 0.0, "to_m": 2.3} ]                    // 右邊下半：固定壓力出口
+      // 左邊下半、右邊上半、上邊、下邊：沒寫 → 無滑移牆
+    }
+  },
+
+  "numerics": {                                  // 你只要選這兩個數字（其餘全部由程式算出）
+    "dx_m": 0.1,                                 // 【選 1】一格代表幾公尺。越小越準、越慢
+    "dt_s": 0.002,                               // 【選 2】一步代表幾秒。程式算出：
+                                                 //   LBM 特徵速度 U_LBM = U_phys·Δt/Δx = 0.0536
+                                                 //   LBM 黏滯係數 ν_LBM = ν_phys·Δt/Δx² = 0.002
+                                                 //   ⚠ Δt 不能太大：Ma = √3·U_LBM 要 ≲ 0.1（目前 0.093；Δt 上限約 0.00215 s）
+    "per_frame_steps": 5,                        // 【輸入】每個 env.step 跑幾個 LBM 步（只影響畫面更新頻率）
+    "transient_flow_throughs": 3                 // 【輸入】畫面上顯示「暫態中」的時間，以 flow-through 數計（t_adv = Lx/U）→ 導出成 env.step 數。
+                                                 //   ⚠ 只是提示，不是收斂判斷：什麼時候可以取樣，要看收斂指標
+  },
+
+  "render": {
+    "output_height": 360,
+    "control_panel_width": 300,
+    "window_name": "2D Data Center Cooling"
+  },
+
+  "run": {
+    "headless": false,
+    "record": null,
+    "steps": null
+  }
+}

@@ -1,0 +1,84 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     foamRun;
+solver          incompressibleFluid;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         6.84079602;
+deltaT          0.000342039801;
+writeControl    timeStep;
+writeInterval   100;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  8;
+timeFormat      general;
+timePrecision   12;
+adjustTimeStep  no;
+maxCo           0.5;
+maxDeltaT       0.02;
+runTimeModifiable true;
+
+functions
+{
+    flux_ceilingReturn
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        patch           ceilingReturn;
+        fields          (phi);
+        operation       sum;
+        writeFields     false;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+    flux_sourceInlet_A
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        patch           sourceInlet_A;
+        fields          (phi);
+        operation       sum;
+        writeFields     false;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+    flux_sourceInlet_B
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        patch           sourceInlet_B;
+        fields          (phi);
+        operation       sum;
+        writeFields     false;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+    probes
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        fields          (U p);
+        probeLocations
+        (
+            (1.68680 1.31930 0.00917)
+            (0.84340 1.31930 0.00917)
+            (1.68680 2.41860 0.00917)
+            (0.33000 1.06270 0.00917)
+        );
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+}
+
+// ************************************************************************* //

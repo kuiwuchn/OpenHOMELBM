@@ -1,0 +1,27 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Warp CUDA warning: Could not find or load the NVIDIA CUDA driver. GPU execution will not be available.
+機箱（指定）：x 2.01～2.61 m、y 0.35～2.35 m ＝ 格座標 x 50.250～65.250、y 8.750～58.750（寬 15.00 格、長 50.00 格）
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "aarch64"
+   Kernel cache:
+     /home/luminer/.cache/warp/1.17.0
+Module envs.lbm_datacenter.lbm_func 2415582 load on device 'cpu' took 5.26 ms  (cached)
+Module envs.lbm_datacenter.lbm_core 42c4c08 load on device 'cpu' took 3.35 ms  (cached)
+LBM 切面：86×68 節點；Δx=0.040000 m、Δt=7.4627e-04 s；U_LBM=0.0500（名義 Ma 0.087）；ν_LBM=0.186567、τ=1.0597；機箱 1 個
+  ⚠ domain.length_m = 3.41020025840894 m 不是 Δx 的整數倍（85.2550 格），已四捨五入成 85 格（實際 3.4 m）
+  ⚠ domain.height_m = 2.67516000299003 m 不是 Δx 的整數倍（66.8790 格），已四捨五入成 67 格（實際 2.68 m）
+  ⚠ physical.boundaries.left[0] 的端點不是 Δx 的整數倍：實際使用節點 1～55（0.04～2.2 m）
+  ⚠ physical.boundaries.right[0] 的端點不是 Δx 的整數倍：實際使用節點 1～55（0.04～2.2 m）
+Module envs.lbm_datacenter.sim2d da1547e load on device 'cpu' took 3.13 ms  (cached)
+
+【收斂】達標：22000 步（16.42 s 物理時間），耗時 267.0 秒（12.14 ms／步）
+  收斂指標（每 2000 步）：4000 步 1.02e-02；6000 步 6.20e-04；8000 步 3.69e-04 … 最後 9.88e-06
+【最大速度】9.9619 m/s；密度範圍 0.9795～1.1562
+【通量 m²/s（每公尺深度）】左入口 +5.8960、右入口 +5.8960、天花板出口（邊界列）+12.4452／（內側一列）+12.4436；OpenFOAM 理論：5.896、5.896、11.792
+【最接近穩態的時刻】第 22000 步（16.42 s），收斂指標 9.88e-06（npz 裡的 u_best）
+已存：lbm_srv_c_nu0.4.npz

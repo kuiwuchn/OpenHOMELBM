@@ -1,0 +1,70 @@
+{
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  幾何範例：L 形房間＋三個障礙物（圓、旋轉的方塊、傾斜的橢圓）＋局部 inlet / outlet
+  //  產生格子 json：python tools/physical_config.py configs/realtime_2d/datacenter2d_phys_geometry_example.jsonc -o configs/realtime_2d/datacenter2d_geometry.json
+  //  單位：公尺、秒、m/s、m²/s。座標原點在計算域左下角，x 向右、y 向上。
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  "name": "datacenter_2d_geometry_example",
+
+  "env": {
+    "class": "DataCenter2DEnv",
+    "xml_path": "envs/lbm_datacenter/datacenter/datacenter_2d.xml"
+  },
+
+  "physical": {
+    "domain": { "length_m": 20.0, "height_m": 10.0 },
+    "U_phys_mps": 1.0,
+    "nu_phys_m2ps": 0.02,
+    "Re_length": "height",
+
+    // 不寫 "servers"（機箱陣列）就沒有機箱，只用下面的 geometry。要同時有機箱也可以（機箱排列照舊，自訂形狀接在後面）。
+
+    "geometry": {
+      "simplify_cells": 0.25,                      // 檔案類形狀（mask / svg / stl）的輪廓簡化容許誤差（格）。曲線會略小（0.25 格 ≈ 圓少 2% 面積）；調小更準、點更多、更慢
+
+      // ── 障礙物 solids：每個形狀一個固體。形狀：box｜circle｜ellipse｜polygon｜mask｜svg｜stl（見檔案最下面的說明）──
+      "solids": [
+        { "name": "vm", "shape": "svg", "file": "geometry_assets/vm.svg",
+          "scale_m_per_unit": 0.01, "center_m": [4.5, 7.5] }
+      ],
+
+      // ── 場地形狀 domain：把「不是流體」的區域填成固體。多邊形可以超出計算域（超出的部分沒有作用）──
+      "domain": {
+        "solid_regions": [
+          // 右上角 [10,21]×[5,11] m 填滿 → 流體區域變成 L 形（左半邊全高＋下半邊全長）
+          { "name": "L_corner", "shape": "polygon", "vertices_m": [[10.0, 5.0], [21.0, 5.0], [21.0, 11.0], [10.0, 11.0]] }
+        ]
+      }
+    },
+
+    // 邊界：入口在左邊上半（y = 5～10 m），出口在右邊下半（y = 0～5 m，固定壓力）；其餘是無滑移牆
+    "boundaries": {
+      "left":  [ { "kind": "inlet", "from_m": 5.0, "to_m": 10.0, "speed_mps": 1.0,
+                   "time": { "type": "ramp", "duration_s": 4.0 },
+                   "perturbation": { "amplitude_rel": 0.03, "period_s": 3.0 } } ],
+      "right": [ { "kind": "pressure_outlet", "from_m": 0.0, "to_m": 5.0 } ]
+    }
+  },
+
+  "numerics": {
+    "dx_m": 0.1,
+    "dt_s": 0.004,                                 // U_LBM = 1.0×0.004/0.1 = 0.04；ν_LBM = 0.02×0.004/0.1² = 0.008（τ = 0.524）
+    "per_frame_steps": 5,
+    "transient_flow_throughs": 3
+  },
+
+  "render": { "output_height": 360, "control_panel_width": 300, "window_name": "2D Data Center Cooling" },
+  "run": { "headless": false, "record": null, "steps": null }
+
+  // ═══ geometry 形狀說明（座標單位全部是公尺）═══
+  //  box      { center_m, width_m(x 方向), length_m(y 方向), angle_deg }
+  //  circle   { center_m, radius_m }
+  //  ellipse  { center_m, rx_m, ry_m, angle_deg }
+  //  polygon  { vertices_m: [[x,y],...], origin_m(預設 [0,0]，頂點相對於它), angle_deg(繞 origin_m 旋轉) }
+  //  mask     { file, size_m: [寬, 高], center_m, solid_is: "dark"|"bright", threshold(0–255), min_area_cells, angle_deg }
+  //           黑白圖片 → 輪廓（外輪廓與洞各一個多邊形）。放在 domain.mask 時整張圖對應整個計算域（只有 file、solid_is、threshold、min_area_cells）
+  //  svg      { file, scale_m_per_unit, center_m, anchor: "center"|"origin", angle_deg, flip_y }   rect/circle/ellipse/polygon/path（含曲線、transform）
+  //  stl      { file, slice_z(檔案單位), unit_m(每個檔案單位幾公尺), center_m, anchor, angle_deg }   封閉網格在 z = slice_z 的截面
+  //  每個形狀都可以加 "name"。拼錯欄位名稱會直接報錯。
+}

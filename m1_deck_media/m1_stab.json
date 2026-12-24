@@ -1,0 +1,44 @@
+[
+ {
+  "nu": 0.01,
+  "Re": 914,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ },
+ {
+  "nu": 0.005,
+  "Re": 1828,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ },
+ {
+  "nu": 0.002,
+  "Re": 4569,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ },
+ {
+  "nu": 0.001,
+  "Re": 9139,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ },
+ {
+  "nu": 0.0005,
+  "Re": 18278,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ },
+ {
+  "nu": 0.0002,
+  "Re": 45694,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ },
+ {
+  "nu": 0.0001,
+  "Re": 91388,
+  "LBM穩定": true,
+  "OpenFOAM穩定": true
+ }
+]

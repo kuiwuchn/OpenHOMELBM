@@ -1,0 +1,21 @@
+nohup: ignoring input
+
+===== 任務 n240 =====
+
+$ /home/luminer/miniconda3/envs/dreamer/bin/python tools/lbm_hotaisle.py --n-inlet 240 --inlet-extra 0.5 --exact-coords --u-lbm 0.05 --nu 0.01 --ramp-type smoothstep --ramp-s 1.0 --max-time-s 6.84079602 --tol 0 --window 2000 --series-every 10 --out al240_lbm_ie5 --snap-every 10000   （在 /mnt/c/junior-1/VMlab/OpenHOMELBM）
+   結束碼 0，牆鐘 3639.9 s（log：/home/luminer/OpenFOAM/luminer-14/run/al240_lbm_ie5.lbm.log）
+[略過] al240_foam 已跑過
+
+$ /home/luminer/miniconda3/envs/dreamer/bin/python compare_aligned.py --lbm /home/luminer/OpenFOAM/luminer-14/run/al240_lbm_ie5.npz --foam /home/luminer/OpenFOAM/luminer-14/run/al240_foam --ramp-s 1.0 --png m1_compare_n240.png --snaps /home/luminer/OpenFOAM/luminer-14/run/al240_lbm_ie5_snaps.npz   （在 /home/luminer/OpenFOAM/luminer-14/run）
+   結束碼 0，牆鐘 1.6 s（log：/home/luminer/OpenFOAM/luminer-14/run/m1_compare_n240.txt）
+710199005e-04 --end-time 6.84079602 --every 10 --probes 1.705,1.3383333;0.8525,1.3383333;1.705,2.4108333;0.33916667,1.0725 --write-steps 10000   （在 /home/luminer/OpenFOAM/luminer-14/run）
+   結束碼 0，牆鐘 0.0 s
+
+$ blockMesh   （在 /home/luminer/OpenFOAM/luminer-14/run/al240_foam）
+   結束碼 0，牆鐘 1.1 s（log：/home/luminer/OpenFOAM/luminer-14/run/al240_foam/log.blockMesh）
+
+$ foamRun   （在 /home/luminer/OpenFOAM/luminer-14/run/al240_foam）
+   結束碼 0，牆鐘 2882.6 s（log：/home/luminer/OpenFOAM/luminer-14/run/al240_foam/log.foamRun）
+
+$ /home/luminer/miniconda3/envs/dreamer/bin/python compare_aligned.py --lbm /home/luminer/OpenFOAM/luminer-14/run/al240_lbm_ie5.npz --foam /home/luminer/OpenFOAM/luminer-14/run/al240_foam --ramp-s 1.0 --png m1_compare_n240.png --snaps /home/luminer/OpenFOAM/luminer-14/run/al240_lbm_ie5_snaps.npz   （在 /home/luminer/OpenFOAM/luminer-14/run）
+   結束碼 0，牆鐘 19.0 s（log：/home/luminer/OpenFOAM/luminer-14/run/m1_compare_n240.txt）

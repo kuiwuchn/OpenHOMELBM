@@ -1,0 +1,27 @@
+<!-- datacenter_2d.xml
+     Data Center 2-D Cooling – MuJoCo scene
+     
+     這個 XML 只需要定義一個 placeholder body/geom，
+     因為 DataCenter2DEnv 會在 Python 端動態產生固體幾何（長方體）
+     並直接呼叫 solver.configure_solid()，不透過 MuJoCo XML 讀取幾何。
+     
+     但 LBMFluidEnv 的 __init__ 仍需要一個合法的 MuJoCo XML 來初始化
+     model / data，所以這裡放一個最小的場景。
+-->
+<mujoco model="datacenter_2d">
+
+  <option timestep="0.01" gravity="0 0 0"/>
+
+  <worldbody>
+    <!-- 單一靜態 body，作為 MuJoCo 場景的 placeholder
+         實際固體幾何由 DataCenter2DEnv._build_server_solids() 動態產生 -->
+    <body name="server_placeholder" pos="0 0 0">
+      <geom name="server_geom"
+            type="box"
+            size="0.3 1.0 0.3"
+            pos="0 0 0"
+            rgba="0.3 0.6 0.9 1"/>
+    </body>
+  </worldbody>
+
+</mujoco>

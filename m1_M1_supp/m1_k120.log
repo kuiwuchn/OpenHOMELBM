@@ -1,0 +1,8 @@
+nohup: ignoring input
+
+===== 任務 k120 =====
+
+$ /home/luminer/miniconda3/envs/dreamer/bin/python make_foam_case.py --out al120_foam --mode transient --dx 0.018333333335 --end-time 6.84079602 --dialect foundation --div-scheme linearUpwind --nu 0.01   （在 /home/luminer/OpenFOAM/luminer-14/run/m1_M1_supp）
+   結束碼 2，牆鐘 0.0 s
+
+$ /home/luminer/miniconda3/envs/dreamer/bin/python tools/lbm_hotaisle.py --n-inlet 120 --inlet-extra 0.5 --exact-coords --u-lbm 0.05 --nu 0.01 --ramp-type smoothstep --ramp-s 1.0 --max-time-s 6.84079602 --tol 0 --window 2000 --series-every 10 --out al120_lbm_ie5_ctl --snap-every 5000   （在 /mnt/c/junior-1/VMlab/OpenHOMELBM）

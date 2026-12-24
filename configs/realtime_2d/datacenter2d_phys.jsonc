@@ -1,0 +1,68 @@
+{
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  Datacenter 2D 設定檔：只寫「物理問題」＋「Δx、Δt 兩個數字」
+  //  格子參數（nx、ny、U_LBM、ν_LBM、機箱格數、擾動週期的步數、暫態提示…）全部由
+  //      python physical_config.py datacenter2d_phys.jsonc -o datacenter2d_from_phys.json
+  //  導出；控制腳本請用 --config 指向導出的 json。不要手改導出的 json，要改就改這裡。
+  //  圖例：【輸入】你要設定　【選】Δx、Δt　【導出】程式算，不要在這裡寫
+  //  單位：公尺、秒、公尺／秒、m²／s。流動方向 x（左→右），y 向上。
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  "name": "datacenter_2d_isothermal_physical",
+
+  "env": {
+    "class": "DataCenter2DEnv",
+    "xml_path": "envs/lbm_datacenter/datacenter/datacenter_2d.xml"   // 檔案必須存在；只是 placeholder，和幾何無關
+  },
+
+  "physical": {
+    "domain": {                                  // 【輸入】房間（計算域）的物理大小
+      "length_m": 45.0,                          //   流動方向長度
+      "height_m": 4.5                            //   高度（上下牆之間的距離）
+    },
+    "U_phys_mps": 2.68,                          // 【輸入】入口速度（均勻）
+    "nu_phys_m2ps": 0.01,                        // 【輸入】運動黏滯係數。NVIDIA 案例的 Re = 2.68×4.5/0.01 = 1206
+    "Re_length": "height",                       // 【輸入】Re 的特徵長度："height"｜"server_length"｜"server_width"｜數字（公尺）
+                                                 //   只影響「報告的 Re」，不影響模擬（模擬只由 U_phys、ν_phys、Δx、U_lbm 決定）
+    "bc_top_bottom": "no_slip",                  // 【輸入】"no_slip"＝牆（NVIDIA 是牆）；"slip"＝開放邊界（不是 free-slip，流體會穿出去）
+
+    "servers": {                                 // 【輸入】機箱陣列，全部是物理尺寸（公尺）
+      "n_rows": 1,                               //   y 方向排數
+      "n_cols": 1,                               //   x 方向列數
+      "width_m": 0.6,                            //   機箱寬（x 方向）
+      "length_m": 2.0,                           //   機箱長（y 方向，迎風面高度）
+      "spacing_x_m": 1.0,                        //   相鄰兩列的空隙；n_cols=1 時沒有作用
+      "spacing_y_m": 0.5,                        //   相鄰兩排的空隙；n_rows=1 時沒有作用
+      "x_offset_m": 2.0                          //   第一列機箱左緣離入口的距離
+    },
+
+    "inlet_perturbation": {                      // 【輸入】入口 y 方向的週期擾動（激發渦脫落）；整段刪掉就沒有擾動
+      "amplitude_rel": 0.04,                     //   振幅 = 0.04 × U（y 方向 ±4%）
+      "period_s": 0.672,                         //   週期（秒）→ 導出成 LBM 步數 = period_s/Δt
+      "phase": 0.0
+    }
+  },
+
+  "numerics": {                                  // 你只要選這兩個數字（其餘全部由程式算出）
+    "dx_m": 0.1,                                 // 【選 1】一格代表幾公尺。越小越準、越慢
+    "dt_s": 0.002,                               // 【選 2】一步代表幾秒。程式算出：
+                                                 //   LBM 特徵速度 U_LBM = U_phys·Δt/Δx = 0.0536
+                                                 //   LBM 黏滯係數 ν_LBM = ν_phys·Δt/Δx² = 0.002
+                                                 //   ⚠ Δt 不能太大：Ma = √3·U_LBM 要 ≲ 0.1（目前 0.093；Δt 上限約 0.00215 s）
+    "per_frame_steps": 5,                        // 【輸入】每個 env.step 跑幾個 LBM 步（只影響畫面更新頻率）
+    "transient_flow_throughs": 3                 // 【輸入】畫面上顯示「暫態中」的時間，以 flow-through 數計（t_adv = Lx/U）→ 導出成 env.step 數。
+                                                 //   ⚠ 只是提示，不是收斂判斷：什麼時候可以取樣，要看收斂指標
+  },
+
+  "render": {
+    "output_height": 360,
+    "control_panel_width": 300,
+    "window_name": "2D Data Center Cooling"
+  },
+
+  "run": {
+    "headless": false,
+    "record": null,
+    "steps": null
+  }
+}

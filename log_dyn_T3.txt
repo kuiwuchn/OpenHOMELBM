@@ -1,0 +1,25 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Warp CUDA warning: Could not find or load the NVIDIA CUDA driver. GPU execution will not be available.
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "aarch64"
+   Kernel cache:
+     /home/luminer/.cache/warp/1.17.0
+Module envs.lbm_datacenter.lbm_func 8dd6b22 load on device 'cpu' took 8.55 ms  (cached)
+LBM 切面：94×74 節點；Δx=0.036667 m、Δt=6.8408e-04 s；U_LBM=0.0500（名義 Ma 0.087）；ν_LBM=0.005088、τ=0.5153；機箱 0 個
+  ⚠ domain.length_m = 3.41020025840894 m 不是 Δx 的整數倍（93.0055 格），已四捨五入成 93 格（實際 3.41 m）
+  ⚠ domain.height_m = 2.67516000299003 m 不是 Δx 的整數倍（72.9589 格），已四捨五入成 73 格（實際 2.67667 m）
+  ⚠ physical.boundaries.left[0] 的端點不是 Δx 的整數倍：實際使用節點 1～60（0.0366667～2.2 m）
+  ⚠ physical.boundaries.right[0] 的端點不是 Δx 的整數倍：實際使用節點 1～60（0.0366667～2.2 m）
+Module envs.lbm_datacenter.sim2d 4691198 load on device 'cpu' took 1.09 ms  (cached)
+
+【收斂】未達標（到時間上限）：12000 步（8.21 s 物理時間），耗時 141.3 秒（11.77 ms／步）
+  收斂指標（每 500 步）：4500 步 4.07e-02；5000 步 1.39e-02；5500 步 7.69e-03 … 最後 2.70e-06
+【最大速度】5.6512 m/s；密度範圍 0.9961～1.0213
+【通量 m²/s（每公尺深度）】左入口 +5.8960、右入口 +5.8960、天花板出口（邊界列）+11.9731／（內側一列）+11.9731；OpenFOAM 理論：5.896、5.896、11.792
+【最接近穩態的時刻】第 12000 步（8.21 s），收斂指標 2.70e-06（npz 裡的 u_best）
+已存：dyn_lbm_T3.npz

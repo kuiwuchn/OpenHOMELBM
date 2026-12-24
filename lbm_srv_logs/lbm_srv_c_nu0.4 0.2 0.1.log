@@ -1,0 +1,13 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+usage: lbm_hotaisle.py [-h] [--phys PHYS] [--dx DX] [--u-lbm U_LBM]
+                       [--max-time-s MAX_TIME_S] [--tol TOL] [--window WINDOW]
+                       [--ramp-s RAMP_S] [--servers SERVERS] [--out OUT]
+                       [--nu NU] [--n-inlet N_INLET]
+                       [--inlet-extra INLET_EXTRA]
+                       [--outlet-kind {pressure_outlet,outlet}]
+                       [--avg-steps AVG_STEPS] [--probe-steps PROBE_STEPS]
+                       [--server-rect SERVER_RECT] [--exact-coords] [--trace]
+lbm_hotaisle.py: error: argument --nu: invalid float value: '0.4 0.2 0.1'

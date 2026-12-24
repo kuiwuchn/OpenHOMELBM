@@ -1,0 +1,17 @@
+matplotlib
+ruamel.yaml
+gym
+mujoco
+opencv-python
+Pillow
+numpy
+trimesh
+scipy
+mujoco-warp
+warp
+tqdm
+pyvista
+imageio
+imageio-ffmpeg
+stable-baselines3
+gymnasium

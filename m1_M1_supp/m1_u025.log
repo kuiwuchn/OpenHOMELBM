@@ -1,0 +1,5 @@
+nohup: ignoring input
+
+===== 任務 u025 =====
+
+$ /home/luminer/miniconda3/envs/dreamer/bin/python tools/lbm_hotaisle.py --n-inlet 60 --inlet-extra 0.5 --exact-coords --u-lbm 0.025 --nu 0.01 --ramp-type smoothstep --ramp-s 1.0 --max-time-s 6.84079602 --tol 0 --window 2000 --series-every 10 --out al_lbm_ie5_u025 --snap-every 5000   （在 /mnt/c/junior-1/VMlab/OpenHOMELBM）

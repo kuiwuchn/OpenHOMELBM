@@ -1,0 +1,47 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Warp CUDA warning: Could not find or load the NVIDIA CUDA driver. GPU execution will not be available.
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "aarch64"
+   Kernel cache:
+     /home/luminer/.cache/warp/1.17.0
+Module envs.lbm_datacenter.lbm_func 2415582 load on device 'cpu' took 1.20 ms  (cached)
+LBM 切面：94×74 節點；Δx=0.036667 m、Δt=1.3682e-03 s；U_LBM=0.1000（名義 Ma 0.173）；ν_LBM=0.010176、τ=0.5305；機箱 0 個
+  ⚠ domain.length_m = 3.41020025840894 m 不是 Δx 的整數倍（93.0055 格），已四捨五入成 93 格（實際 3.41 m）
+  ⚠ domain.height_m = 2.67516000299003 m 不是 Δx 的整數倍（72.9589 格），已四捨五入成 73 格（實際 2.67667 m）
+  ⚠ Ma = 0.173 > 0.1，壓縮性誤差（約 ∝ Ma²）會明顯。U_LBM = U_phys·Δt/Δx：把 Δt 調小（Ma = 0.1 時 Δt ≤ 0.0007899 s）
+  ⚠ physical.boundaries.left[0] 的端點不是 Δx 的整數倍：實際使用節點 1～60（0.0366667～2.2 m）
+  ⚠ physical.boundaries.right[0] 的端點不是 Δx 的整數倍：實際使用節點 1～60（0.0366667～2.2 m）
+  ⚠ inlet 的峰值速度（含時間函數與擾動）對應 Ma = 0.173 > 0.1：把 Δt 調小，或降低 inlet 速度
+Module envs.lbm_datacenter.sim2d 4691198 load on device 'cpu' took 0.36 ms  (cached)
+  步   2000（  2.74 s）最大速度   1.153 m/s  密度 0.9985～1.0103  平均密度 1.00485  入流  3.1922 出流  3.1997
+  步   4000（  5.47 s）最大速度   4.071 m/s  密度 0.9892～1.0458  平均密度 1.02460  入流  9.0023 出流  9.1735
+  步   6000（  8.21 s）最大速度   5.759 m/s  密度 0.9824～1.0741  平均密度 1.04113  入流 11.7920 出流 12.3042
+  步   8000（ 10.95 s）最大速度   5.769 m/s  密度 0.9825～1.0741  平均密度 1.04130  入流 11.7920 出流 12.3006
+  步  10000（ 13.68 s）最大速度   5.762 m/s  密度 0.9822～1.0748  平均密度 1.04136  入流 11.7920 出流 12.2992
+  步  12000（ 16.42 s）最大速度   5.749 m/s  密度 0.9877～1.0861  平均密度 1.04117  入流 11.7920 出流 12.3329
+  步  14000（ 19.15 s）最大速度   6.231 m/s  密度 0.9621～1.1303  平均密度 1.03882  入流 11.7920 出流 12.1775
+  步  16000（ 21.89 s）最大速度   6.753 m/s  密度 0.8970～1.3639  平均密度 1.03731  入流 11.7920 出流 11.6283
+  步  18000（ 24.63 s）最大速度   6.583 m/s  密度 0.9031～1.4515  平均密度 1.03840  入流 11.7920 出流 11.6654
+  步  20000（ 27.36 s）最大速度   6.265 m/s  密度 0.9117～1.5373  平均密度 1.03949  入流 11.7920 出流 11.7551
+  步  22000（ 30.10 s）最大速度   5.824 m/s  密度 0.9132～1.6497  平均密度 1.04043  入流 11.7920 出流 11.9013
+  步  24000（ 32.84 s）最大速度   5.796 m/s  密度 0.9108～1.6017  平均密度 1.04126  入流 11.7920 出流 12.1109
+  步  26000（ 35.57 s）最大速度   6.072 m/s  密度 0.9128～1.2459  平均密度 1.04200  入流 11.7920 出流 12.3724
+  步  28000（ 38.31 s）最大速度   6.468 m/s  密度 0.8534～1.2059  平均密度 1.04266  入流 11.7920 出流 12.6511
+  步  30000（ 41.04 s）最大速度   6.221 m/s  密度 0.8858～1.3946  平均密度 1.04348  入流 11.7920 出流 12.9233
+  步  32000（ 43.78 s）最大速度  10.068 m/s  密度 0.6784～1.4770  平均密度 1.03792  入流 11.7920 出流 12.2807
+【振盪診斷·密度·中心】起伏(max−min) 6.52e-01；主頻週期 133 步（0.182 s）、次頻 138 步（0.189 s）
+【振盪診斷·密度·近天花板】起伏(max−min) 3.38e-01；主頻週期 68 步（0.093 s）、次頻 133 步（0.182 s）
+【振盪診斷·密度·近地板】起伏(max−min) 6.41e-01；主頻週期 133 步（0.182 s）、次頻 138 步（0.189 s）
+  對照：聲速 c = 15.5 m/s；高度方向四分之一波長模態週期 4H/c ≈ 505 步（0.692 s）；寬度方向兩端封閉 2W/c ≈ 322 步（0.441 s）
+
+【收斂】未達標（到時間上限）：32000 步（43.78 s 物理時間），耗時 229.9 秒（7.18 ms／步）
+  收斂指標（每 2000 步）：6000 步 2.58e-01；8000 步 2.49e-03；10000 步 5.02e-03 … 最後 9.05e-01
+【最大速度】7.3701 m/s；密度範圍 0.7461～2.4319
+【通量 m²/s（每公尺深度）】左入口 +5.8960、右入口 +5.8960、天花板出口（邊界列）+13.6183／（內側一列）+13.4581；OpenFOAM 理論：5.896、5.896、11.792
+【最接近穩態的時刻】第 8000 步（10.95 s），收斂指標 2.49e-03（npz 裡的 u_best）
+已存：e6_nu0.01_u10.npz

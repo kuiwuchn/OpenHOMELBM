@@ -1,0 +1,68 @@
+{
+  "name": "datacenter_2d_isothermal",
+
+  "env": {
+    "class": "DataCenter2DEnv",
+    "xml_path": "envs/lbm_datacenter/datacenter/datacenter_2d.xml",
+
+    "server_config": {
+      "n_rows":        1,
+      "n_cols":        1,
+      "server_width":  6,
+      "server_length": 20,
+      "spacing_x":     10,
+      "spacing_y":     5,
+      "x_offset":      20,
+      "bc_top_bottom": "slip"
+    }
+  },
+
+  "lbm": {
+    "nx": 450,
+    "ny": 45,
+    "lbm_scale": 0.1,
+    "per_frame_steps": 5,
+
+    "flow": {
+      "initial_velocity": [0.05, 0.0],
+      "viscosity": 0.01866,
+
+      "bc_type":  [0, 0, 1, 0],
+      "bc_value": [
+        [0.05, 0.0],
+        [0.0,  0.0],
+        [0.0,  0.0],
+        [0.0,  0.0]
+      ],
+
+      "inlet_perturbation": {
+        "boundary":     "left",
+        "base":         [0.05, 0.0],
+        "amplitude":    [0.0, 0.002],
+        "period_steps": 360,
+        "phase":        0.0
+      } 
+    }
+  },
+
+  "render": {
+    "type":                "vorticity",
+    "backend":             "opencv",
+    "output_height":       360,
+    "control_panel_width": 300,
+    "vmax_scale":          0.35,
+    "record_fps":          30,
+    "window_name":         "2D Data Center Cooling"
+  },
+
+  "control": {
+    "warmup_steps":     2000,
+    "transition_steps": 1
+  },
+
+  "run": {
+    "headless": false,
+    "record":   null,
+    "steps":    null
+  }
+}

@@ -92,7 +92,7 @@ class LBMFluidEnv(gym.Env):
         self.init_solid_angles_wp = wp.array(initial_solid_angles, dtype=wp.float32)
 
         # Get or set default device
-        self.device = wp.get_device("cuda:0")
+        self.device = wp.get_device("cuda:0" if wp.is_cuda_available() else "cpu")
 
         # Load MuJoCo model
         mujoco_model = mujoco.MjModel.from_xml_path(

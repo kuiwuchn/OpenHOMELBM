@@ -1,0 +1,44 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Warp CUDA warning: Could not find or load the NVIDIA CUDA driver. GPU execution will not be available.
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "aarch64"
+   Kernel cache:
+     /home/luminer/.cache/warp/1.17.0
+Module envs.lbm_datacenter.lbm_func 2415582 load on device 'cpu' took 1.15 ms  (cached)
+LBM 切面：94×74 節點；Δx=0.036667 m、Δt=6.8408e-04 s；U_LBM=0.0500（名義 Ma 0.087）；ν_LBM=0.050882、τ=0.6526；機箱 0 個
+  ⚠ domain.length_m = 3.41020025840894 m 不是 Δx 的整數倍（93.0055 格），已四捨五入成 93 格（實際 3.41 m）
+  ⚠ domain.height_m = 2.67516000299003 m 不是 Δx 的整數倍（72.9589 格），已四捨五入成 73 格（實際 2.67667 m）
+  ⚠ physical.boundaries.left[0] 的端點不是 Δx 的整數倍：實際使用節點 1～60（0.0366667～2.2 m）
+  ⚠ physical.boundaries.right[0] 的端點不是 Δx 的整數倍：實際使用節點 1～60（0.0366667～2.2 m）
+Module envs.lbm_datacenter.sim2d 4691198 load on device 'cpu' took 0.36 ms  (cached)
+  步   2000（  1.37 s）最大速度   1.457 m/s  密度 0.9988～1.0071  平均密度 1.00178  入流  4.0313 出流  4.0934
+  步   4000（  2.74 s）最大速度   3.370 m/s  密度 0.9964～1.0171  平均密度 1.00543  入流  8.0646 出流  8.1371
+  步   6000（  4.10 s）最大速度   5.356 m/s  密度 0.9932～1.0285  平均密度 1.00999  入流 11.7920 出流 12.0878
+  步   8000（  5.47 s）最大速度   5.435 m/s  密度 0.9934～1.0284  平均密度 1.01016  入流 11.7920 出流 11.9629
+  步  10000（  6.84 s）最大速度   5.432 m/s  密度 0.9933～1.0281  平均密度 1.01007  入流 11.7920 出流 11.9535
+  步  12000（  8.21 s）最大速度   5.431 m/s  密度 0.9933～1.0281  平均密度 1.01006  入流 11.7920 出流 11.9545
+  步  14000（  9.58 s）最大速度   5.431 m/s  密度 0.9933～1.0283  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  16000（ 10.95 s）最大速度   5.431 m/s  密度 0.9933～1.0283  平均密度 1.01006  入流 11.7920 出流 11.9550
+  步  18000（ 12.31 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  20000（ 13.68 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  22000（ 15.05 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  24000（ 16.42 s）最大速度   5.431 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  26000（ 17.79 s）最大速度   5.431 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  28000（ 19.15 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  30000（ 20.52 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  32000（ 21.89 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  34000（ 23.26 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  36000（ 24.63 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+  步  38000（ 26.00 s）最大速度   5.432 m/s  密度 0.9933～1.0282  平均密度 1.01006  入流 11.7920 出流 11.9549
+
+【收斂】未達標（到時間上限）：38000 步（26.00 s 物理時間），耗時 198.9 秒（5.24 ms／步）
+  收斂指標（每 2000 步）：6000 步 3.35e-01；8000 步 1.55e-02；10000 步 8.22e-04 … 最後 1.32e-05
+【最大速度】5.4316 m/s；密度範圍 0.9933～1.0282
+【通量 m²/s（每公尺深度）】左入口 +5.8960、右入口 +5.8960、天花板出口（邊界列）+11.9601／（內側一列）+11.9549；OpenFOAM 理論：5.896、5.896、11.792
+【最接近穩態的時刻】第 30000 步（20.52 s），收斂指標 1.06e-05（npz 裡的 u_best）
+已存：e2_lin4.npz

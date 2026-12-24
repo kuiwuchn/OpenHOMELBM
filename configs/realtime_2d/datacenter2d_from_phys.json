@@ -1,0 +1,125 @@
+{
+  "name": "datacenter_2d_isothermal_physical_lattice",
+  "env": {
+    "class": "DataCenter2DEnv",
+    "xml_path": "envs/lbm_datacenter/datacenter/datacenter_2d.xml",
+    "server_config": {
+      "n_rows": 1,
+      "n_cols": 1,
+      "server_width": 6,
+      "server_length": 20,
+      "spacing_x": 10,
+      "spacing_y": 5,
+      "x_offset": 20,
+      "bc_top_bottom": "no_slip"
+    }
+  },
+  "lbm": {
+    "nx": 451,
+    "ny": 46,
+    "lbm_scale": 0.1,
+    "per_frame_steps": 5,
+    "flow": {
+      "initial_velocity": [
+        0.0536,
+        0.0
+      ],
+      "viscosity": 0.002,
+      "bc_type": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "bc_value": [
+        [
+          0.0536,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "inlet_perturbation": {
+        "boundary": "left",
+        "base": [
+          0.0536,
+          0.0
+        ],
+        "amplitude": [
+          0.0,
+          0.002144
+        ],
+        "period_steps": 336,
+        "phase": 0.0
+      }
+    }
+  },
+  "render": {
+    "output_height": 360,
+    "control_panel_width": 300,
+    "window_name": "2D Data Center Cooling"
+  },
+  "control": {
+    "transient_hint_steps": 5038,
+    "transition_steps": 1
+  },
+  "run": {
+    "headless": false,
+    "record": null,
+    "steps": null
+  },
+  "_derived": {
+    "dx_m": 0.1,
+    "dt_s": 0.002,
+    "dt_for_Ma_0p1_s": 0.0021542920492150217,
+    "dx_over_dt_mps": 50.0,
+    "frame_time_s": 0.01,
+    "nx": 451,
+    "ny": 46,
+    "H_cells": 45,
+    "domain_m": [
+      45.0,
+      4.5
+    ],
+    "U_phys_mps": 2.68,
+    "nu_phys_m2ps": 0.01,
+    "U_lbm": 0.0536,
+    "nu_lbm": 0.0019999999999999996,
+    "tau": 0.506,
+    "Ma": 0.09283792328569182,
+    "Re": 1206.0,
+    "Re_length": "height",
+    "L_ref_m": 4.5,
+    "L_ref_cells": 45.0,
+    "server_cells": {
+      "width": 6,
+      "length": 20,
+      "spacing_x": 10,
+      "spacing_y": 5,
+      "x_offset": 20,
+      "n_rows": 1,
+      "n_cols": 1
+    },
+    "server_m": [
+      0.6000000000000001,
+      2.0
+    ],
+    "blockage": 0.4444444444444444,
+    "Ma_gap_estimate": 0.16710826191424527,
+    "t_adv_steps": 8395.5223880597,
+    "t_adv_s": 16.791044776119403,
+    "transient_hint_env_steps": 5038,
+    "check_nu_phys_from_lattice": 0.01,
+    "check_U_phys_from_lattice": 2.68
+  }
+}
